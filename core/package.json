@@ -39,7 +39,7 @@
   ],
   "dependencies": {
     "svgo": "^3.2.0",
-    "glob": "^10.3.10"
+    "glob": "^14.0.6"
   },
   "devDependencies": {
     "@types/node": "^20.11.30",
