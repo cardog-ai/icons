@@ -1,16 +1,19 @@
 import fs from "fs";
 import path from "path";
-import { optimize as svgoOptimize, Config as SvgoConfig, Config } from "svgo";
+import { optimize as svgoOptimize, Config as SvgoConfig } from "svgo";
 import { OptimizeOptions } from "./types";
 import { ensureDirectoryExists } from "./utils";
 
 /**
  * Default optimization options
  */
-const defaultOptions: Config = {
-  floatPrecision: 2,
-  plugins: ["preset-default"],
-  multipass: true,
+const defaultOptions: Required<
+  Pick<OptimizeOptions, "optimize" | "precision" | "removeIds" | "removeViewBox">
+> = {
+  optimize: true,
+  precision: 2,
+  removeIds: false,
+  removeViewBox: false,
 };
 
 /**
@@ -42,10 +45,27 @@ export async function optimizeSvg(
   }
 
   try {
-    // Simplest SVGO configuration
+    const presetOverrides: Record<string, unknown> = {};
+    if (!mergedOptions.removeIds) {
+      presetOverrides.cleanupIds = false;
+    }
+    if (!mergedOptions.removeViewBox) {
+      presetOverrides.removeViewBox = false;
+    }
+
     const svgoConfig: SvgoConfig = {
       multipass: true,
-      plugins: ["preset-default", "removeDimensions"],
+      floatPrecision: mergedOptions.precision,
+      plugins: [
+        {
+          name: "preset-default",
+          params: {
+            floatPrecision: mergedOptions.precision,
+            overrides: presetOverrides,
+          },
+        },
+        "removeDimensions",
+      ],
     };
 
     // Optimize the SVG
